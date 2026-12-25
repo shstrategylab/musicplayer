@@ -1,535 +1,743 @@
 <!DOCTYPE html>
 <html lang="ko">
+
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#0b0b0f">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="뮤직플레이어">
-<link rel="manifest" href="manifest.json">
-<link rel="icon" href="icon-192.png">
-<link rel="apple-touch-icon" href="icon-192.png">
-<title>뮤직플레이어</title>
-<style>
-  * { box-sizing: border-box; margin: 0; padding: 0; }
-  [hidden] { display: none !important; }
-  :root { color-scheme: dark; }
-  body { font-family: -apple-system, "Malgun Gothic", "Apple SD Gothic Neo", sans-serif; background: #0b0b0f; color: #fff; min-height: 100vh; min-height: 100dvh; overflow-x: hidden; }
-  #bg { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 0; pointer-events: none; }
-  .app { position: relative; z-index: 1; max-width: 420px; margin: 0 auto; padding: calc(16px + env(safe-area-inset-top, 0px)) 16px calc(30px + env(safe-area-inset-bottom, 0px)); }
-  .cover { position: relative; width: 100%; aspect-ratio: 1; border-radius: 16px; overflow: hidden; background: #1a1a22; box-shadow: 0 10px 30px rgba(0,0,0,.5); margin-bottom: 18px; }
-  #vis { width: 100%; height: 100%; display: block; }
-  .title { font-size: 20px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .artist { font-size: 14px; color: #aaa; margin: 4px 0 14px; }
-  input[type=range] { width: 100%; accent-color: #1db954; }
-  .times { display: flex; justify-content: space-between; font-size: 12px; color: #aaa; margin-top: 4px; }
-  .controls { display: flex; justify-content: space-around; align-items: center; margin: 14px 0; }
-  .controls button { background: none; border: none; color: #fff; font-size: 26px; cursor: pointer; width: 56px; height: 56px; border-radius: 50%; display: flex; align-items: center; justify-content: center; }
-  .controls button.on { color: #1db954; }
-  .controls button.big { background: #1db954; color: #000; font-size: 30px; width: 72px; height: 72px; }
-  .volume { display: flex; align-items: center; gap: 8px; font-size: 16px; margin-bottom: 16px; }
-  .btn { display: block; width: 100%; text-align: center; padding: 14px; border-radius: 12px; background: #1db954; color: #000; font-weight: 700; cursor: pointer; margin-bottom: 10px; border: none; font-size: 15px; }
-  .btn.sub { background: rgba(40,40,40,.9); color: #fff; }
-  .btn.ghost { background: rgba(40,40,40,.9); color: #ff8a8a; }
-  .hint { font-size: 12px; color: #aaa; text-align: center; margin-bottom: 12px; line-height: 1.5; min-height: 16px; }
-  ul { list-style: none; border-top: 1px solid rgba(255,255,255,.1); margin-bottom: 14px; }
-  li { display: flex; align-items: center; border-bottom: 1px solid rgba(255,255,255,.1); }
-  li .name { flex: 1; padding: 12px 8px; cursor: pointer; font-size: 15px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  li.active .name { color: #1db954; font-weight: 700; }
-  li .num { color: #777; margin-right: 10px; font-size: 13px; }
-  li .del { background: none; border: none; color: #888; font-size: 18px; padding: 10px 12px; cursor: pointer; }
-  .empty { color: #777; text-align: center; padding: 30px 0; font-size: 14px; }
-</style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0b0b0f">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="뮤직플레이어">
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" href="icon-192.png">
+  <link rel="apple-touch-icon" href="icon-192.png">
+  <title>뮤직플레이어</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    [hidden] {
+      display: none !important;
+    }
+
+    :root {
+      color-scheme: dark;
+    }
+
+    body {
+      font-family: -apple-system, "Malgun Gothic", "Apple SD Gothic Neo", sans-serif;
+      background: #0b0b0f;
+      color: #fff;
+      min-height: 100vh;
+      min-height: 100dvh;
+      overflow-x: hidden;
+    }
+
+    #bg {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    .app {
+      position: relative;
+      z-index: 1;
+      max-width: 420px;
+      margin: 0 auto;
+      padding: calc(16px + env(safe-area-inset-top, 0px)) 16px calc(30px + env(safe-area-inset-bottom, 0px));
+    }
+
+    .cover {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 1;
+      border-radius: 16px;
+      overflow: hidden;
+      background: #1a1a22;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, .5);
+      margin-bottom: 18px;
+    }
+
+    #vis {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .title {
+      font-size: 20px;
+      font-weight: 700;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .artist {
+      font-size: 14px;
+      color: #aaa;
+      margin: 4px 0 14px;
+    }
+
+    input[type=range] {
+      width: 100%;
+      accent-color: #1db954;
+    }
+
+    .times {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+      color: #aaa;
+      margin-top: 4px;
+    }
+
+    .controls {
+      display: flex;
+      justify-content: space-around;
+      align-items: center;
+      margin: 14px 0;
+    }
+
+    .controls button {
+      background: none;
+      border: none;
+      color: #fff;
+      font-size: 26px;
+      cursor: pointer;
+      width: 56px;
+      height: 56px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .controls button.on {
+      color: #1db954;
+    }
+
+    .controls button.big {
+      background: #1db954;
+      color: #000;
+      font-size: 30px;
+      width: 72px;
+      height: 72px;
+    }
+
+    .volume {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 16px;
+      margin-bottom: 16px;
+    }
+
+    .btn {
+      display: block;
+      width: 100%;
+      text-align: center;
+      padding: 14px;
+      border-radius: 12px;
+      background: #1db954;
+      color: #000;
+      font-weight: 700;
+      cursor: pointer;
+      margin-bottom: 10px;
+      border: none;
+      font-size: 15px;
+    }
+
+    .btn.sub {
+      background: rgba(40, 40, 40, .9);
+      color: #fff;
+    }
+
+    .btn.ghost {
+      background: rgba(40, 40, 40, .9);
+      color: #ff8a8a;
+    }
+
+    .hint {
+      font-size: 12px;
+      color: #aaa;
+      text-align: center;
+      margin-bottom: 12px;
+      line-height: 1.5;
+      min-height: 16px;
+    }
+
+    ul {
+      list-style: none;
+      border-top: 1px solid rgba(255, 255, 255, .1);
+      margin-bottom: 14px;
+    }
+
+    li {
+      display: flex;
+      align-items: center;
+      border-bottom: 1px solid rgba(255, 255, 255, .1);
+    }
+
+    li .name {
+      flex: 1;
+      padding: 12px 8px;
+      cursor: pointer;
+      font-size: 15px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    li.active .name {
+      color: #1db954;
+      font-weight: 700;
+    }
+
+    li .num {
+      color: #777;
+      margin-right: 10px;
+      font-size: 13px;
+    }
+
+    li .del {
+      background: none;
+      border: none;
+      color: #888;
+      font-size: 18px;
+      padding: 10px 12px;
+      cursor: pointer;
+    }
+
+    .empty {
+      color: #777;
+      text-align: center;
+      padding: 30px 0;
+      font-size: 14px;
+    }
+  </style>
 </head>
+
 <body>
-<canvas id="bg"></canvas>
-<div class="app">
-  <button class="btn" id="install" hidden>📲 바로가기 설치 (바탕화면에 추가)</button>
-  <div class="cover"><canvas id="vis"></canvas></div>
-  <div class="title" id="title">음악을 추가하세요</div>
-  <div class="artist" id="artist">-</div>
+  <canvas id="bg"></canvas>
+  <div class="app">
+    <button class="btn" id="install" hidden>📲 바로가기 설치 (바탕화면에 추가)</button>
+    <div class="cover"><canvas id="vis"></canvas></div>
+    <div class="title" id="title">음악을 추가하세요</div>
+    <div class="artist" id="artist">-</div>
 
-  <input type="range" id="seek" min="0" max="100" step="0.1" value="0">
-  <div class="times"><span id="cur">0:00</span><span id="dur">0:00</span></div>
+    <input type="range" id="seek" min="0" max="100" step="0.1" value="0">
+    <div class="times"><span id="cur">0:00</span><span id="dur">0:00</span></div>
 
-  <div class="controls">
-    <button id="shuffle" title="셔플">🔀</button>
-    <button id="prev" title="이전">⏮</button>
-    <button id="play" class="big" title="재생">▶</button>
-    <button id="next" title="다음">⏭</button>
-    <button id="repeat" title="반복">🔁</button>
+    <div class="controls">
+      <button id="shuffle" title="셔플">🔀</button>
+      <button id="prev" title="이전">⏮</button>
+      <button id="play" class="big" title="재생">▶</button>
+      <button id="next" title="다음">⏭</button>
+      <button id="repeat" title="반복">🔁</button>
+    </div>
+    <div class="volume">🔈 <input type="range" id="vol" min="0" max="1" step="0.01" value="1"> 🔊</div>
+
+    <label class="btn">+ 음악 파일 추가<input type="file" id="file" accept="audio/*" multiple hidden></label>
+    <button class="btn sub" id="drive">☁ 구글 드라이브 연결</button>
+    <div class="hint" id="status"></div>
+    <div class="hint" id="iosHint" hidden>iPhone은 Safari 하단의 [공유] → [홈 화면에 추가]를 누르세요.</div>
+    <div class="hint" id="manualHint" hidden>설치 버튼이 안 보이면 Chrome 메뉴(⋮)의 [홈 화면에 추가] 또는 [앱 설치]를 누르세요. PC는 주소창 오른쪽의 설치 아이콘을
+      눌러도 됩니다.</div>
+
+    <ul id="list"></ul>
+    <div class="empty" id="empty">음악 파일을 추가하거나, 구글 드라이브를 연결해 주세요.</div>
+    <button class="btn ghost" id="clear">이 기기의 음악 전부 삭제</button>
   </div>
-  <div class="volume">🔈 <input type="range" id="vol" min="0" max="1" step="0.01" value="1"> 🔊</div>
 
-  <label class="btn">+ 음악 파일 추가<input type="file" id="file" accept="audio/*" multiple hidden></label>
-  <button class="btn sub" id="drive">☁ 구글 드라이브 연결</button>
-  <div class="hint" id="status"></div>
-  <div class="hint" id="iosHint" hidden>iPhone은 Safari 하단의 [공유] → [홈 화면에 추가]를 누르세요.</div>
-  <div class="hint" id="manualHint" hidden>설치 버튼이 안 보이면 Chrome 메뉴(⋮)의 [홈 화면에 추가] 또는 [앱 설치]를 누르세요. PC는 주소창 오른쪽의 설치 아이콘을 눌러도 됩니다.</div>
+  <audio id="audio" preload="metadata"></audio>
+  <script src="https://accounts.google.com/gsi/client" async defer></script>
 
-  <ul id="list"></ul>
-  <div class="empty" id="empty">음악 파일을 추가하거나, 구글 드라이브를 연결해 주세요.</div>
-  <button class="btn ghost" id="clear">이 기기의 음악 전부 삭제</button>
-</div>
+  <script>
+    // ===== 설정 =====
+    // 구글 드라이브 연결용 ID. 설정 방법은 안내 참고 (YOUR_ 로 시작하면 아직 설정 전)
+    const GOOGLE_CLIENT_ID = '831702135861-2ev9tap8m1ag9jseqo8m4piqrgo2m3a4.apps.googleusercontent.com';
+    const DRIVE_SCOPE = 'https://www.googleapis.com/auth/drive';
+    const FOLDER_NAME = '뮤직플레이어';
 
-<audio id="audio" preload="metadata"></audio>
-<script src="https://accounts.google.com/gsi/client" async defer></script>
+    // ===== 상태 =====
+    const $ = id => document.getElementById(id);
+    const audio = $('audio');
+    let tracks = [];       // {id, name, fileName, driveId, url, type, size}
+    let order = [];
+    let idx = -1;
+    let shuffle = false;
+    let repeat = 0;        // 0 끄기, 1 전체, 2 한 곡
+    let accessToken = null, tokenClient = null, folderId = null, syncing = false;
+    let actx = null, analyser = null, freq = null;
 
-<script>
-// ===== 설정 =====
-// 구글 드라이브 연결용 ID. 설정 방법은 안내 참고 (YOUR_ 로 시작하면 아직 설정 전)
-const GOOGLE_CLIENT_ID = '831702135861-2ev9tap8m1ag9jseqo8m4piqrgo2m3a4.apps.googleusercontent.com';
-const DRIVE_SCOPE = 'https://www.googleapis.com/auth/drive';
-const FOLDER_NAME = '뮤직플레이어';
-
-// ===== 상태 =====
-const $ = id => document.getElementById(id);
-const audio = $('audio');
-let tracks = [];       // {id, name, fileName, driveId, url, type, size}
-let order = [];
-let idx = -1;
-let shuffle = false;
-let repeat = 0;        // 0 끄기, 1 전체, 2 한 곡
-let accessToken = null, tokenClient = null, folderId = null, syncing = false;
-let actx = null, analyser = null, freq = null;
-
-const $status = m => { $('status').textContent = m; };
-const setStatus = m => { $('status').textContent = m; };
-const stripExt = n => n.replace(/\.[^.]+$/, '');
-const fmt = s => {
-  if (!isFinite(s)) return '0:00';
-  const m = Math.floor(s / 60), c = Math.floor(s % 60);
-  return m + ':' + String(c).padStart(2, '0');
-};
-const escapeHtml = s => s.replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-function mimeFor(name, type) {
-  const ext = (name.split('.').pop() || '').toLowerCase();
-  const map = { mp3: 'audio/mpeg', m4a: 'audio/mp4', aac: 'audio/aac', wav: 'audio/wav', ogg: 'audio/ogg', flac: 'audio/flac', opus: 'audio/ogg', '3gp': 'audio/3gpp' };
-  return map[ext] || type || 'audio/mpeg';
-}
-
-// ===== 이 기기 저장소 (IndexedDB) =====
-let dbPromise = null;
-function openDB() {
-  if (!dbPromise) dbPromise = new Promise((res, rej) => {
-    const r = indexedDB.open('musicplayer', 1);
-    r.onupgradeneeded = () => r.result.createObjectStore('songs', { keyPath: 'id', autoIncrement: true });
-    r.onsuccess = () => res(r.result);
-    r.onerror = () => rej(r.error);
-  });
-  return dbPromise;
-}
-async function dbTx(mode, fn) {
-  const db = await openDB();
-  return new Promise((res, rej) => {
-    const tx = db.transaction('songs', mode);
-    const req = fn(tx.objectStore('songs'));
-    tx.oncomplete = () => res(req.result);
-    tx.onerror = () => rej(tx.error);
-  });
-}
-const allRows = () => dbTx('readonly', s => s.getAll());
-const addRow = rec => dbTx('readwrite', s => s.add(rec));
-const putRow = rec => dbTx('readwrite', s => s.put(rec));
-const deleteRow = id => dbTx('readwrite', s => s.delete(id));
-const clearRows = () => dbTx('readwrite', s => s.clear());
-
-// 저장된 목록을 다시 읽고, 재생 중인 곡은 같은 곡으로 유지
-async function refreshLibrary() {
-  const curId = idx >= 0 && tracks[idx] ? tracks[idx].id : null;
-  const rows = await allRows();
-  tracks = rows.map(r => ({
-    id: r.id, name: r.name, fileName: r.fileName || r.name, driveId: r.driveId || null,
-    url: URL.createObjectURL(r.blob), type: r.blob.type, size: r.blob.size
-  }));
-  buildOrder();
-  idx = curId == null ? -1 : tracks.findIndex(t => t.id === curId);
-  render();
-}
-
-function buildOrder() {
-  order = tracks.map((_, i) => i);
-  if (shuffle) {
-    for (let i = order.length - 1; i > 0; i--) {
-      const j = Math.floor(Math.random() * (i + 1));
-      [order[i], order[j]] = [order[j], order[i]];
+    const $status = m => { $('status').textContent = m; };
+    const setStatus = m => { $('status').textContent = m; };
+    const stripExt = n => n.replace(/\.[^.]+$/, '');
+    const fmt = s => {
+      if (!isFinite(s)) return '0:00';
+      const m = Math.floor(s / 60), c = Math.floor(s % 60);
+      return m + ':' + String(c).padStart(2, '0');
+    };
+    const escapeHtml = s => s.replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    function mimeFor(name, type) {
+      const ext = (name.split('.').pop() || '').toLowerCase();
+      const map = { mp3: 'audio/mpeg', m4a: 'audio/mp4', aac: 'audio/aac', wav: 'audio/wav', ogg: 'audio/ogg', flac: 'audio/flac', opus: 'audio/ogg', '3gp': 'audio/3gpp' };
+      return map[ext] || type || 'audio/mpeg';
     }
-  }
-}
 
-// ===== 재생 =====
-function setupAudioGraph() {
-  if (actx) { if (actx.state === 'suspended') actx.resume(); return; }
-  actx = new (window.AudioContext || window.webkitAudioContext)();
-  analyser = actx.createAnalyser();
-  analyser.fftSize = 256;
-  actx.createMediaElementSource(audio).connect(analyser);
-  analyser.connect(actx.destination);
-  freq = new Uint8Array(analyser.frequencyBinCount);
-}
-
-function playIndex(i) {
-  idx = i;
-  audio.src = tracks[i].url;
-  audio.load();
-  setStatus('');
-  try { setupAudioGraph(); } catch (e) {}
-  const p = audio.play();
-  if (p) p.catch(err => setStatus('재생 실패: ' + (err.name || '') + ' - 재생 버튼을 한 번 더 눌러 주세요.'));
-  updateMediaSession();
-  render();
-}
-
-function togglePlay() {
-  if (!tracks.length) return setStatus('먼저 음악을 추가하거나 드라이브를 동기화하세요.');
-  if (idx < 0) return playIndex(order[0]);
-  if (audio.paused) { try { setupAudioGraph(); } catch (e) {} audio.play(); }
-  else audio.pause();
-}
-
-function next(auto) {
-  if (!tracks.length) return;
-  let pos = order.indexOf(idx) + 1;
-  if (pos >= order.length) {
-    if (auto && repeat === 0) { audio.pause(); render(); return; }
-    pos = 0;
-  }
-  playIndex(order[pos]);
-}
-
-function prev() {
-  if (!tracks.length) return;
-  if (audio.currentTime > 3) { audio.currentTime = 0; return; }
-  let pos = order.indexOf(idx) - 1;
-  if (pos < 0) pos = order.length - 1;
-  playIndex(order[pos]);
-}
-
-function updateMediaSession() {
-  if (!('mediaSession' in navigator) || idx < 0) return;
-  navigator.mediaSession.metadata = new MediaMetadata({
-    title: tracks[idx].name, artist: '뮤직플레이어',
-    artwork: [{ src: 'icon-512.png', sizes: '512x512', type: 'image/png' }]
-  });
-}
-if ('mediaSession' in navigator) {
-  navigator.mediaSession.setActionHandler('play', togglePlay);
-  navigator.mediaSession.setActionHandler('pause', togglePlay);
-  navigator.mediaSession.setActionHandler('previoustrack', prev);
-  navigator.mediaSession.setActionHandler('nexttrack', () => next(false));
-}
-
-function render() {
-  const list = $('list');
-  list.innerHTML = '';
-  tracks.forEach((t, i) => {
-    const li = document.createElement('li');
-    if (i === idx) li.classList.add('active');
-    li.innerHTML = `<span class="name"><span class="num">${i + 1}</span>${escapeHtml(t.name)}</span><button class="del" title="삭제">✕</button>`;
-    li.querySelector('.name').onclick = () => playIndex(i);
-    li.querySelector('.del').onclick = e => { e.stopPropagation(); removeSong(i); };
-    list.appendChild(li);
-  });
-  $('empty').hidden = tracks.length > 0;
-  $('play').textContent = (idx >= 0 && !audio.paused) ? '⏸' : '▶';
-  $('shuffle').classList.toggle('on', shuffle);
-  $('repeat').classList.toggle('on', repeat > 0);
-  $('repeat').textContent = repeat === 2 ? '🔂' : '🔁';
-  if (idx >= 0) {
-    $('title').textContent = tracks[idx].name;
-    $('artist').textContent = tracks[idx].driveId ? '구글 드라이브 연동' : '이 기기의 음악';
-  } else {
-    $('title').textContent = '음악을 추가하세요';
-    $('artist').textContent = '-';
-  }
-}
-
-// ===== 음악 파일 추가 =====
-$('file').addEventListener('change', async e => {
-  const files = Array.from(e.target.files);
-  if (!files.length) return;
-  const wasEmpty = tracks.length === 0;
-  setStatus('음악을 저장하는 중...');
-  try {
-    // 선택창을 비우기 전에 파일 내용을 먼저 읽어 둡니다 (비우면 안드로이드에서 0KB가 됨)
-    const copies = [];
-    for (const f of files) copies.push({ name: f.name, type: f.type, buf: await f.arrayBuffer() });
-    e.target.value = '';
-    for (const c of copies) {
-      if (!c.buf.byteLength) throw new Error('빈 파일: ' + c.name);
-      await addRow({ name: stripExt(c.name), fileName: c.name, driveId: null,
-                     blob: new Blob([c.buf], { type: mimeFor(c.name, c.type) }) });
+    // ===== 이 기기 저장소 (IndexedDB) =====
+    let dbPromise = null;
+    function openDB() {
+      if (!dbPromise) dbPromise = new Promise((res, rej) => {
+        const r = indexedDB.open('musicplayer', 1);
+        r.onupgradeneeded = () => r.result.createObjectStore('songs', { keyPath: 'id', autoIncrement: true });
+        r.onsuccess = () => res(r.result);
+        r.onerror = () => rej(r.error);
+      });
+      return dbPromise;
     }
-    await refreshLibrary();
-    if (wasEmpty && tracks.length) playIndex(order[0]);
-    if (accessToken) await syncDrive();
-    else setStatus('저장 완료. 드라이브를 연결하면 다른 기기와 목록을 맞출 수 있습니다.');
-  } catch (err) {
-    setStatus('저장 실패: ' + err.message);
-  }
-});
-
-// ===== 곡 개별 삭제 =====
-async function removeSong(i) {
-  const t = tracks[i];
-  const onDrive = !!(t.driveId && accessToken);
-  if (!confirm(`"${t.name}" 삭제할까요?` + (onDrive ? '\n구글 드라이브에서도 삭제됩니다.' : ''))) return;
-  try {
-    if (onDrive) await deleteFromDrive(t.driveId);
-    await deleteRow(t.id);
-    if (idx === i) { audio.pause(); audio.removeAttribute('src'); audio.load(); idx = -1; }
-    await refreshLibrary();
-    setStatus('삭제했습니다.');
-  } catch (e) {
-    setStatus('삭제 실패: ' + e.message);
-  }
-}
-
-// 이 기기의 음악 전부 삭제 (드라이브 파일은 유지)
-$('clear').onclick = async () => {
-  if (!confirm('이 기기에 저장된 음악을 모두 지울까요?\n구글 드라이브의 파일은 지워지지 않습니다.')) return;
-  await clearRows();
-  audio.pause(); audio.removeAttribute('src'); audio.load();
-  idx = -1;
-  await refreshLibrary();
-  setStatus('이 기기의 음악을 지웠습니다.');
-};
-
-// ===== 구글 드라이브 =====
-function initDrive() {
-  if (!window.google || GOOGLE_CLIENT_ID.startsWith('YOUR_')) {
-    $('drive').onclick = () => setStatus('구글 드라이브 연결 설정이 아직 안 되어 있습니다. 안내를 참고해 주세요.');
-    return;
-  }
-  tokenClient = google.accounts.oauth2.initTokenClient({
-    client_id: GOOGLE_CLIENT_ID,
-    scope: DRIVE_SCOPE,
-    callback: r => {
-      if (r.error) return setStatus('연결 실패: ' + r.error);
-      accessToken = r.access_token;
-      updateDriveButton();
-      syncDrive();
+    async function dbTx(mode, fn) {
+      const db = await openDB();
+      return new Promise((res, rej) => {
+        const tx = db.transaction('songs', mode);
+        const req = fn(tx.objectStore('songs'));
+        tx.oncomplete = () => res(req.result);
+        tx.onerror = () => rej(tx.error);
+      });
     }
-  });
-  $('drive').onclick = () => {
-    if (accessToken) return syncDrive();
-    tokenClient.requestAccessToken();
-  };
-}
-function updateDriveButton() {
-  $('drive').textContent = accessToken ? '☁ 드라이브 동기화' : '☁ 구글 드라이브 연결';
-}
+    const allRows = () => dbTx('readonly', s => s.getAll());
+    const addRow = rec => dbTx('readwrite', s => s.add(rec));
+    const putRow = rec => dbTx('readwrite', s => s.put(rec));
+    const deleteRow = id => dbTx('readwrite', s => s.delete(id));
+    const clearRows = () => dbTx('readwrite', s => s.clear());
 
-async function gfetch(url, opts = {}) {
-  if (!accessToken) throw new Error('구글 드라이브에 먼저 연결해 주세요.');
-  const r = await fetch(url, { ...opts, headers: { Authorization: 'Bearer ' + accessToken, ...(opts.headers || {}) } });
-  if (r.status === 401) { accessToken = null; updateDriveButton(); throw new Error('연결이 만료되었습니다. 드라이브 버튼을 다시 눌러 주세요.'); }
-  if (!r.ok) throw new Error('드라이브 오류: ' + r.status);
-  return r;
-}
-
-async function getFolder() {
-  if (folderId) return folderId;
-  const q = encodeURIComponent(`name='${FOLDER_NAME}' and mimeType='application/vnd.google-apps.folder' and trashed=false`);
-  const j = await (await gfetch(`https://www.googleapis.com/drive/v3/files?q=${q}&fields=files(id)`)).json();
-  if (j.files && j.files.length) return (folderId = j.files[0].id);
-  const c = await gfetch('https://www.googleapis.com/drive/v3/files?fields=id', {
-    method: 'POST', headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ name: FOLDER_NAME, mimeType: 'application/vnd.google-apps.folder' })
-  });
-  return (folderId = (await c.json()).id);
-}
-
-async function listDriveSongs(fid) {
-  const q = encodeURIComponent(`'${fid}' in parents and trashed=false and mimeType contains 'audio/'`);
-  const r = await gfetch(`https://www.googleapis.com/drive/v3/files?q=${q}&fields=files(id,name,mimeType)&pageSize=1000`);
-  return (await r.json()).files || [];
-}
-
-async function uploadToDrive(fid, row) {
-  const boundary = 'mp' + Date.now();
-  const meta = JSON.stringify({ name: row.fileName || (row.name + '.mp3'), parents: [fid] });
-  const body = new Blob([
-    `--${boundary}\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n`, meta,
-    `\r\n--${boundary}\r\nContent-Type: ${row.blob.type || 'audio/mpeg'}\r\n\r\n`, row.blob,
-    `\r\n--${boundary}--`
-  ]);
-  const r = await gfetch('https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart&fields=id', {
-    method: 'POST', headers: { 'Content-Type': `multipart/related; boundary=${boundary}` }, body
-  });
-  return (await r.json()).id;
-}
-
-async function downloadFromDrive(id) {
-  return (await gfetch(`https://www.googleapis.com/drive/v3/files/${id}?alt=media`)).blob();
-}
-
-async function deleteFromDrive(id) {
-  try {
-    await gfetch(`https://www.googleapis.com/drive/v3/files/${id}`, { method: 'DELETE' });
-  } catch (e) {
-    if (!String(e.message).includes('404')) throw e; // 이미 드라이브에 없으면 무시
-  }
-}
-
-// 드라이브 폴더와 이 기기 목록을 서로 맞춤
-async function syncDrive() {
-  if (!accessToken || syncing) return;
-  syncing = true;
-  try {
-    setStatus('드라이브와 동기화 중...');
-    const fid = await getFolder();
-    const remote = await listDriveSongs(fid);
-    const remoteIds = new Set(remote.map(f => f.id));
-
-    // 1) 드라이브에서 지워진 곡은 이 기기에서도 삭제
-    for (const r of await allRows()) {
-      if (r.driveId && !remoteIds.has(r.driveId)) await deleteRow(r.id);
+    // 저장된 목록을 다시 읽고, 재생 중인 곡은 같은 곡으로 유지
+    async function refreshLibrary() {
+      const curId = idx >= 0 && tracks[idx] ? tracks[idx].id : null;
+      const rows = await allRows();
+      tracks = rows.map(r => ({
+        id: r.id, name: r.name, fileName: r.fileName || r.name, driveId: r.driveId || null,
+        url: URL.createObjectURL(r.blob), type: r.blob.type, size: r.blob.size
+      }));
+      buildOrder();
+      idx = curId == null ? -1 : tracks.findIndex(t => t.id === curId);
+      render();
     }
-    // 2) 이 기기에만 있는 곡은 드라이브에 올림
-    for (const r of await allRows()) {
-      if (!r.driveId) { r.driveId = await uploadToDrive(fid, r); await putRow(r); }
+
+    function buildOrder() {
+      order = tracks.map((_, i) => i);
+      if (shuffle) {
+        for (let i = order.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [order[i], order[j]] = [order[j], order[i]];
+        }
+      }
     }
-    // 3) 드라이브에만 있는 곡은 이 기기로 내려받음
-    const have = new Set((await allRows()).map(r => r.driveId));
-    for (const f of remote) {
-      if (have.has(f.id)) continue;
-      setStatus('내려받는 중: ' + f.name);
-      const blob = await downloadFromDrive(f.id);
-      await addRow({ name: stripExt(f.name), fileName: f.name, driveId: f.id,
-                     blob: new Blob([blob], { type: mimeFor(f.name, f.mimeType) }) });
+
+    // ===== 재생 =====
+    function setupAudioGraph() {
+      if (actx) { if (actx.state === 'suspended') actx.resume(); return; }
+      actx = new (window.AudioContext || window.webkitAudioContext)();
+      analyser = actx.createAnalyser();
+      analyser.fftSize = 256;
+      actx.createMediaElementSource(audio).connect(analyser);
+      analyser.connect(actx.destination);
+      freq = new Uint8Array(analyser.frequencyBinCount);
     }
-    await refreshLibrary();
-    setStatus('동기화 완료 (드라이브 ' + remote.length + '곡)');
-  } catch (e) {
-    setStatus('동기화 실패: ' + e.message);
-  } finally {
-    syncing = false;
-  }
-}
 
-// ===== 버튼 / 진행바 / 볼륨 =====
-$('play').onclick = togglePlay;
-$('next').onclick = () => next(false);
-$('prev').onclick = prev;
-$('shuffle').onclick = () => { shuffle = !shuffle; buildOrder(); render(); };
-$('repeat').onclick = () => { repeat = (repeat + 1) % 3; render(); };
-$('seek').addEventListener('input', e => { if (isFinite(audio.duration)) audio.currentTime = e.target.value / 100 * audio.duration; });
-$('vol').addEventListener('input', e => { audio.volume = e.target.value; });
-document.addEventListener('keydown', e => {
-  if (e.code === 'Space' && !['INPUT', 'BUTTON'].includes(e.target.tagName)) { e.preventDefault(); togglePlay(); }
-});
-
-audio.addEventListener('play', render);
-audio.addEventListener('pause', render);
-audio.addEventListener('playing', () => setStatus(''));
-audio.addEventListener('ended', () => {
-  if (repeat === 2) { audio.currentTime = 0; audio.play(); }
-  else next(true);
-});
-audio.addEventListener('loadedmetadata', () => { $('dur').textContent = fmt(audio.duration); });
-audio.addEventListener('timeupdate', () => {
-  $('cur').textContent = fmt(audio.currentTime);
-  if (isFinite(audio.duration)) $('seek').value = audio.currentTime / audio.duration * 100;
-});
-audio.addEventListener('error', () => {
-  const code = audio.error ? audio.error.code : '알 수 없음';
-  setStatus('이 파일을 재생할 수 없습니다 (오류 코드 ' + code + ').');
-});
-
-// ===== 배경 + 음악 반응 화면 =====
-const bg = $('bg'), bgx = bg.getContext('2d');
-const vis = $('vis'), vx = vis.getContext('2d');
-function resize() {
-  const dpr = window.devicePixelRatio || 1;
-  bg.width = Math.floor(innerWidth * dpr / 2);
-  bg.height = Math.floor(innerHeight * dpr / 2);
-  vis.width = Math.floor(vis.clientWidth * dpr);
-  vis.height = Math.floor(vis.clientHeight * dpr);
-}
-window.addEventListener('resize', resize);
-resize();
-
-let phase = 0;
-function frame() {
-  phase += 0.02;
-  const playing = !audio.paused && analyser && freq;
-  if (playing) analyser.getByteFrequencyData(freq);
-  const N = 32, levels = [];
-  for (let i = 0; i < N; i++) {
-    levels.push(playing ? freq[i * 2] / 255 : 0.12 + 0.08 * Math.sin(phase * 2 + i * 0.6));
-  }
-  const avg = levels.reduce((a, b) => a + b, 0) / N;
-  const hue = (phase * 30) % 360;
-
-  // 전체 배경
-  const W = bg.width, H = bg.height;
-  bgx.clearRect(0, 0, W, H);
-  bgx.fillStyle = '#0b0b0f';
-  bgx.fillRect(0, 0, W, H);
-  const g = bgx.createRadialGradient(W / 2, H * 0.4, 0, W / 2, H * 0.4, Math.max(W, H) * (0.5 + avg * 0.5));
-  g.addColorStop(0, `hsla(${hue},80%,45%,${0.25 + avg * 0.35})`);
-  g.addColorStop(1, 'rgba(11,11,15,0)');
-  bgx.fillStyle = g;
-  bgx.fillRect(0, 0, W, H);
-  const bw = W / N;
-  for (let i = 0; i < N; i++) {
-    const h = levels[i] * H * 0.5;
-    bgx.fillStyle = `hsla(${(hue + i * 8) % 360},85%,55%,0.18)`;
-    bgx.fillRect(i * bw, H - h, bw - 2, h);
-  }
-
-  // 커버 화면
-  const VW = vis.width, VH = vis.height;
-  if (VW && VH) {
-    vx.clearRect(0, 0, VW, VH);
-    const grad = vx.createLinearGradient(0, 0, VW, VH);
-    grad.addColorStop(0, `hsl(${hue},80%,40%)`);
-    grad.addColorStop(1, `hsl(${(hue + 120) % 360},80%,30%)`);
-    vx.fillStyle = grad;
-    vx.fillRect(0, 0, VW, VH);
-    const cw = VW / N;
-    for (let i = 0; i < N; i++) {
-      const h = Math.max(0.04, levels[i]) * VH * 0.8;
-      vx.fillStyle = `rgba(255,255,255,${0.55 + levels[i] * 0.45})`;
-      vx.fillRect(i * cw + cw * 0.2, VH - h, cw * 0.6, h);
+    function playIndex(i) {
+      idx = i;
+      audio.src = tracks[i].url;
+      audio.load();
+      setStatus('');
+      try { setupAudioGraph(); } catch (e) { }
+      const p = audio.play();
+      if (p) p.catch(err => setStatus('재생 실패: ' + (err.name || '') + ' - 재생 버튼을 한 번 더 눌러 주세요.'));
+      updateMediaSession();
+      render();
     }
-  }
-  requestAnimationFrame(frame);
-}
-requestAnimationFrame(frame);
 
-// ===== 설치 (바로가기) =====
-let deferredPrompt = null;
-const isStandalone = window.matchMedia('(display-mode: standalone)').matches || navigator.standalone;
-const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent);
-window.addEventListener('beforeinstallprompt', e => {
-  e.preventDefault();
-  deferredPrompt = e;
-  if (!isStandalone) $('install').hidden = false;
-});
-$('install').onclick = async () => {
-  if (!deferredPrompt) return;
-  deferredPrompt.prompt();
-  await deferredPrompt.userChoice;
-  deferredPrompt = null;
-  $('install').hidden = true;
-};
-if (isIOS && !isStandalone) $('iosHint').hidden = false;
-setTimeout(() => {
-  if (!deferredPrompt && !isStandalone && !isIOS) $('manualHint').hidden = false;
-}, 4000);
+    function togglePlay() {
+      if (!tracks.length) return setStatus('먼저 음악을 추가하거나 드라이브를 동기화하세요.');
+      if (idx < 0) return playIndex(order[0]);
+      if (audio.paused) { try { setupAudioGraph(); } catch (e) { } audio.play(); }
+      else audio.pause();
+    }
 
-if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
-  navigator.serviceWorker.register('sw.js').catch(() => {});
-}
+    function next(auto) {
+      if (!tracks.length) return;
+      let pos = order.indexOf(idx) + 1;
+      if (pos >= order.length) {
+        if (auto && repeat === 0) { audio.pause(); render(); return; }
+        pos = 0;
+      }
+      playIndex(order[pos]);
+    }
 
-// ===== 시작 =====
-window.addEventListener('load', initDrive);
-(async () => {
-  try { await refreshLibrary(); }
-  catch (e) { setStatus('저장된 음악을 불러오지 못했습니다: ' + e.message); }
-})();
-</script>
+    function prev() {
+      if (!tracks.length) return;
+      if (audio.currentTime > 3) { audio.currentTime = 0; return; }
+      let pos = order.indexOf(idx) - 1;
+      if (pos < 0) pos = order.length - 1;
+      playIndex(order[pos]);
+    }
+
+    function updateMediaSession() {
+      if (!('mediaSession' in navigator) || idx < 0) return;
+      navigator.mediaSession.metadata = new MediaMetadata({
+        title: tracks[idx].name, artist: '뮤직플레이어',
+        artwork: [{ src: 'icon-512.png', sizes: '512x512', type: 'image/png' }]
+      });
+    }
+    if ('mediaSession' in navigator) {
+      navigator.mediaSession.setActionHandler('play', togglePlay);
+      navigator.mediaSession.setActionHandler('pause', togglePlay);
+      navigator.mediaSession.setActionHandler('previoustrack', prev);
+      navigator.mediaSession.setActionHandler('nexttrack', () => next(false));
+    }
+
+    function render() {
+      const list = $('list');
+      list.innerHTML = '';
+      tracks.forEach((t, i) => {
+        const li = document.createElement('li');
+        if (i === idx) li.classList.add('active');
+        li.innerHTML = `<span class="name"><span class="num">${i + 1}</span>${escapeHtml(t.name)}</span><button class="del" title="삭제">✕</button>`;
+        li.querySelector('.name').onclick = () => playIndex(i);
+        li.querySelector('.del').onclick = e => { e.stopPropagation(); removeSong(i); };
+        list.appendChild(li);
+      });
+      $('empty').hidden = tracks.length > 0;
+      $('play').textContent = (idx >= 0 && !audio.paused) ? '⏸' : '▶';
+      $('shuffle').classList.toggle('on', shuffle);
+      $('repeat').classList.toggle('on', repeat > 0);
+      $('repeat').textContent = repeat === 2 ? '🔂' : '🔁';
+      if (idx >= 0) {
+        $('title').textContent = tracks[idx].name;
+        $('artist').textContent = tracks[idx].driveId ? '구글 드라이브 연동' : '이 기기의 음악';
+      } else {
+        $('title').textContent = '음악을 추가하세요';
+        $('artist').textContent = '-';
+      }
+    }
+
+    // ===== 음악 파일 추가 =====
+    $('file').addEventListener('change', async e => {
+      const files = Array.from(e.target.files);
+      if (!files.length) return;
+      const wasEmpty = tracks.length === 0;
+      setStatus('음악을 저장하는 중...');
+      try {
+        // 선택창을 비우기 전에 파일 내용을 먼저 읽어 둡니다 (비우면 안드로이드에서 0KB가 됨)
+        const copies = [];
+        for (const f of files) copies.push({ name: f.name, type: f.type, buf: await f.arrayBuffer() });
+        e.target.value = '';
+        let skipped = 0;
+        for (const c of copies) {
+          if (!c.buf.byteLength) throw new Error('빈 파일: ' + c.name);
+          const dup = (await allRows()).some(r => r.fileName === c.name && r.blob.size === c.buf.byteLength);
+          if (dup) { skipped++; continue; }
+          await addRow({
+            name: stripExt(c.name), fileName: c.name, driveId: null,
+            blob: new Blob([c.buf], { type: mimeFor(c.name, c.type) })
+          });
+        }
+        await refreshLibrary();
+        if (wasEmpty && tracks.length) playIndex(order[0]);
+        if (accessToken) await syncDrive();
+        else setStatus('저장 완료. 드라이브를 연결하면 다른 기기와 목록을 맞출 수 있습니다.');
+        if (skipped) setStatus($('status').textContent + ' (중복 ' + skipped + '곡은 건너뛰었습니다)');
+      } catch (err) {
+        setStatus('저장 실패: ' + err.message);
+      }
+    });
+
+    // ===== 곡 개별 삭제 =====
+    async function removeSong(i) {
+      const t = tracks[i];
+      const onDrive = !!(t.driveId && accessToken);
+      if (!confirm(`"${t.name}" 삭제할까요?` + (onDrive ? '\n구글 드라이브에서도 삭제됩니다.' : ''))) return;
+      try {
+        if (onDrive) await deleteFromDrive(t.driveId);
+        await deleteRow(t.id);
+        if (idx === i) { audio.pause(); audio.removeAttribute('src'); audio.load(); idx = -1; }
+        await refreshLibrary();
+        setStatus('삭제했습니다.');
+      } catch (e) {
+        setStatus('삭제 실패: ' + e.message);
+      }
+    }
+
+    // 이 기기의 음악 전부 삭제 (드라이브 파일은 유지)
+    $('clear').onclick = async () => {
+      if (!confirm('이 기기에 저장된 음악을 모두 지울까요?\n구글 드라이브의 파일은 지워지지 않습니다.')) return;
+      await clearRows();
+      audio.pause(); audio.removeAttribute('src'); audio.load();
+      idx = -1;
+      await refreshLibrary();
+      setStatus('이 기기의 음악을 지웠습니다.');
+    };
+
+    // ===== 구글 드라이브 =====
+    function initDrive() {
+      if (!window.google || GOOGLE_CLIENT_ID.startsWith('YOUR_')) {
+        $('drive').onclick = () => setStatus('구글 드라이브 연결 설정이 아직 안 되어 있습니다. 안내를 참고해 주세요.');
+        return;
+      }
+      tokenClient = google.accounts.oauth2.initTokenClient({
+        client_id: GOOGLE_CLIENT_ID,
+        scope: DRIVE_SCOPE,
+        callback: r => {
+          if (r.error) return setStatus('연결 실패: ' + r.error);
+          accessToken = r.access_token;
+          updateDriveButton();
+          syncDrive();
+        }
+      });
+      $('drive').onclick = () => {
+        if (accessToken) return syncDrive();
+        tokenClient.requestAccessToken();
+      };
+    }
+    function updateDriveButton() {
+      $('drive').textContent = accessToken ? '☁ 드라이브 동기화' : '☁ 구글 드라이브 연결';
+    }
+
+    async function gfetch(url, opts = {}) {
+      if (!accessToken) throw new Error('구글 드라이브에 먼저 연결해 주세요.');
+      const r = await fetch(url, { ...opts, headers: { Authorization: 'Bearer ' + accessToken, ...(opts.headers || {}) } });
+      if (r.status === 401) { accessToken = null; updateDriveButton(); throw new Error('연결이 만료되었습니다. 드라이브 버튼을 다시 눌러 주세요.'); }
+      if (!r.ok) throw new Error('드라이브 오류: ' + r.status);
+      return r;
+    }
+
+    const AUDIO_EXT = /\.(mp3|m4a|aac|wav|ogg|oga|flac|opus|3gp|wma)$/i;
+
+    // 같은 이름의 폴더가 여러 개면 음악 파일이 가장 많은 폴더를 사용
+    async function getFolder() {
+      if (folderId) return folderId;
+      const q = encodeURIComponent(`name='${FOLDER_NAME}' and mimeType='application/vnd.google-apps.folder' and trashed=false`);
+      const j = await (await gfetch(`https://www.googleapis.com/drive/v3/files?q=${q}&fields=files(id)`)).json();
+      let best = null, bestCount = -1;
+      for (const f of (j.files || [])) {
+        const n = (await listDriveSongs(f.id)).length;
+        if (n > bestCount) { best = f.id; bestCount = n; }
+      }
+      if (best) return (folderId = best);
+      const c = await gfetch('https://www.googleapis.com/drive/v3/files?fields=id', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ name: FOLDER_NAME, mimeType: 'application/vnd.google-apps.folder' })
+      });
+      return (folderId = (await c.json()).id);
+    }
+
+    // 폴더 안의 파일 중 음악 파일만 (형식이 audio가 아니어도 확장자로 판단)
+    async function listDriveSongs(fid) {
+      const q = encodeURIComponent(`'${fid}' in parents and trashed=false and mimeType != 'application/vnd.google-apps.folder'`);
+      const r = await gfetch(`https://www.googleapis.com/drive/v3/files?q=${q}&fields=files(id,name,mimeType,size)&pageSize=1000`);
+      const files = (await r.json()).files || [];
+      return files.filter(f => (f.mimeType || '').startsWith('audio/') || AUDIO_EXT.test(f.name));
+    }
+
+    async function uploadToDrive(fid, row) {
+      const boundary = 'mp' + Date.now();
+      const meta = JSON.stringify({ name: row.fileName || (row.name + '.mp3'), parents: [fid] });
+      const body = new Blob([
+        `--${boundary}\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n`, meta,
+        `\r\n--${boundary}\r\nContent-Type: ${row.blob.type || 'audio/mpeg'}\r\n\r\n`, row.blob,
+        `\r\n--${boundary}--`
+      ]);
+      const r = await gfetch('https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart&fields=id', {
+        method: 'POST', headers: { 'Content-Type': `multipart/related; boundary=${boundary}` }, body
+      });
+      return (await r.json()).id;
+    }
+
+    async function downloadFromDrive(id) {
+      return (await gfetch(`https://www.googleapis.com/drive/v3/files/${id}?alt=media`)).blob();
+    }
+
+    async function deleteFromDrive(id) {
+      try {
+        await gfetch(`https://www.googleapis.com/drive/v3/files/${id}`, { method: 'DELETE' });
+      } catch (e) {
+        if (!String(e.message).includes('404')) throw e; // 이미 드라이브에 없으면 무시
+      }
+    }
+
+    // 드라이브 폴더와 이 기기 목록을 서로 맞춤
+    async function syncDrive() {
+      if (!accessToken || syncing) return;
+      syncing = true;
+      try {
+        setStatus('드라이브와 동기화 중...');
+        const fid = await getFolder();
+        const remote = await listDriveSongs(fid);
+        const remoteIds = new Set(remote.map(f => f.id));
+
+        // 1) 드라이브에서 지워진 곡은 이 기기에서도 삭제
+        for (const r of await allRows()) {
+          if (r.driveId && !remoteIds.has(r.driveId)) await deleteRow(r.id);
+        }
+        // 2) 이 기기에만 있는 곡: 드라이브에 같은 이름+크기가 있으면 연결만, 없으면 올림
+        const claimed = new Set((await allRows()).map(r => r.driveId).filter(Boolean));
+        for (const r of await allRows()) {
+          if (r.driveId) continue;
+          const fname = r.fileName || (r.name + '.mp3');
+          const match = remote.find(f => !claimed.has(f.id) && f.name === fname && Number(f.size) === r.blob.size);
+          if (match) { claimed.add(match.id); r.driveId = match.id; await putRow(r); continue; }
+          r.driveId = await uploadToDrive(fid, r);
+          claimed.add(r.driveId);
+          await putRow(r);
+        }
+        // 3) 드라이브에만 있는 곡은 이 기기로 내려받음
+        const have = new Set((await allRows()).map(r => r.driveId));
+        for (const f of remote) {
+          if (have.has(f.id)) continue;
+          setStatus('내려받는 중: ' + f.name);
+          const blob = await downloadFromDrive(f.id);
+          await addRow({
+            name: stripExt(f.name), fileName: f.name, driveId: f.id,
+            blob: new Blob([blob], { type: mimeFor(f.name, f.mimeType) })
+          });
+        }
+        await refreshLibrary();
+        setStatus('동기화 완료 (드라이브 ' + remote.length + '곡)');
+      } catch (e) {
+        setStatus('동기화 실패: ' + e.message);
+      } finally {
+        syncing = false;
+      }
+    }
+
+    // ===== 버튼 / 진행바 / 볼륨 =====
+    $('play').onclick = togglePlay;
+    $('next').onclick = () => next(false);
+    $('prev').onclick = prev;
+    $('shuffle').onclick = () => { shuffle = !shuffle; buildOrder(); render(); };
+    $('repeat').onclick = () => { repeat = (repeat + 1) % 3; render(); };
+    $('seek').addEventListener('input', e => { if (isFinite(audio.duration)) audio.currentTime = e.target.value / 100 * audio.duration; });
+    $('vol').addEventListener('input', e => { audio.volume = e.target.value; });
+    document.addEventListener('keydown', e => {
+      if (e.code === 'Space' && !['INPUT', 'BUTTON'].includes(e.target.tagName)) { e.preventDefault(); togglePlay(); }
+    });
+
+    audio.addEventListener('play', render);
+    audio.addEventListener('pause', render);
+    audio.addEventListener('playing', () => setStatus(''));
+    audio.addEventListener('ended', () => {
+      if (repeat === 2) { audio.currentTime = 0; audio.play(); }
+      else next(true);
+    });
+    audio.addEventListener('loadedmetadata', () => { $('dur').textContent = fmt(audio.duration); });
+    audio.addEventListener('timeupdate', () => {
+      $('cur').textContent = fmt(audio.currentTime);
+      if (isFinite(audio.duration)) $('seek').value = audio.currentTime / audio.duration * 100;
+    });
+    audio.addEventListener('error', () => {
+      const code = audio.error ? audio.error.code : '알 수 없음';
+      setStatus('이 파일을 재생할 수 없습니다 (오류 코드 ' + code + ').');
+    });
+
+    // ===== 배경 + 음악 반응 화면 =====
+    const bg = $('bg'), bgx = bg.getContext('2d');
+    const vis = $('vis'), vx = vis.getContext('2d');
+    function resize() {
+      const dpr = window.devicePixelRatio || 1;
+      bg.width = Math.floor(innerWidth * dpr / 2);
+      bg.height = Math.floor(innerHeight * dpr / 2);
+      vis.width = Math.floor(vis.clientWidth * dpr);
+      vis.height = Math.floor(vis.clientHeight * dpr);
+    }
+    window.addEventListener('resize', resize);
+    resize();
+
+    let phase = 0;
+    function frame() {
+      phase += 0.02;
+      const playing = !audio.paused && analyser && freq;
+      if (playing) analyser.getByteFrequencyData(freq);
+      const N = 32, levels = [];
+      for (let i = 0; i < N; i++) {
+        levels.push(playing ? freq[i * 2] / 255 : 0.12 + 0.08 * Math.sin(phase * 2 + i * 0.6));
+      }
+      const avg = levels.reduce((a, b) => a + b, 0) / N;
+      const hue = (phase * 30) % 360;
+
+      // 전체 배경
+      const W = bg.width, H = bg.height;
+      bgx.clearRect(0, 0, W, H);
+      bgx.fillStyle = '#0b0b0f';
+      bgx.fillRect(0, 0, W, H);
+      const g = bgx.createRadialGradient(W / 2, H * 0.4, 0, W / 2, H * 0.4, Math.max(W, H) * (0.5 + avg * 0.5));
+      g.addColorStop(0, `hsla(${hue},80%,45%,${0.25 + avg * 0.35})`);
+      g.addColorStop(1, 'rgba(11,11,15,0)');
+      bgx.fillStyle = g;
+      bgx.fillRect(0, 0, W, H);
+      const bw = W / N;
+      for (let i = 0; i < N; i++) {
+        const h = levels[i] * H * 0.5;
+        bgx.fillStyle = `hsla(${(hue + i * 8) % 360},85%,55%,0.18)`;
+        bgx.fillRect(i * bw, H - h, bw - 2, h);
+      }
+
+      // 커버 화면
+      const VW = vis.width, VH = vis.height;
+      if (VW && VH) {
+        vx.clearRect(0, 0, VW, VH);
+        const grad = vx.createLinearGradient(0, 0, VW, VH);
+        grad.addColorStop(0, `hsl(${hue},80%,40%)`);
+        grad.addColorStop(1, `hsl(${(hue + 120) % 360},80%,30%)`);
+        vx.fillStyle = grad;
+        vx.fillRect(0, 0, VW, VH);
+        const cw = VW / N;
+        for (let i = 0; i < N; i++) {
+          const h = Math.max(0.04, levels[i]) * VH * 0.8;
+          vx.fillStyle = `rgba(255,255,255,${0.55 + levels[i] * 0.45})`;
+          vx.fillRect(i * cw + cw * 0.2, VH - h, cw * 0.6, h);
+        }
+      }
+      requestAnimationFrame(frame);
+    }
+    requestAnimationFrame(frame);
+
+    // ===== 설치 (바로가기) =====
+    let deferredPrompt = null;
+    const isStandalone = window.matchMedia('(display-mode: standalone)').matches || navigator.standalone;
+    const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent);
+    window.addEventListener('beforeinstallprompt', e => {
+      e.preventDefault();
+      deferredPrompt = e;
+      if (!isStandalone) $('install').hidden = false;
+    });
+    $('install').onclick = async () => {
+      if (!deferredPrompt) return;
+      deferredPrompt.prompt();
+      await deferredPrompt.userChoice;
+      deferredPrompt = null;
+      $('install').hidden = true;
+    };
+    if (isIOS && !isStandalone) $('iosHint').hidden = false;
+    setTimeout(() => {
+      if (!deferredPrompt && !isStandalone && !isIOS) $('manualHint').hidden = false;
+    }, 4000);
+
+    if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+      navigator.serviceWorker.register('sw.js').catch(() => { });
+    }
+
+    // ===== 시작 =====
+    window.addEventListener('load', initDrive);
+    (async () => {
+      try { await refreshLibrary(); }
+      catch (e) { setStatus('저장된 음악을 불러오지 못했습니다: ' + e.message); }
+    })();
+  </script>
 </body>
+
 </html>
